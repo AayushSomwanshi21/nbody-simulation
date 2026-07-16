@@ -1,0 +1,9 @@
+{
+  "name": "nbody-sim",
+  "version": "0.1.0",
+  "dependencies": [
+    "glfw3",
+    "glad"
+  ],
+  "builtin-baseline": "5b698638c97b4610044a254347d571f823e56557"
+}

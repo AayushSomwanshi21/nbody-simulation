@@ -1,0 +1,18 @@
+# Build output
+build/
+out/
+
+# vcpkg local install (only relevant if not using the VS-bundled vcpkg)
+vcpkg_installed/
+
+# Visual Studio
+.vs/
+*.user
+CMakeFiles/
+CMakeCache.txt
+
+# General C++ build artifacts
+*.obj
+*.exe
+*.pdb
+*.ilk
