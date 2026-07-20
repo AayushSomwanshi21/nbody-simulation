@@ -3,6 +3,7 @@
 #include <iostream>
 #include <vector>
 #include <random>
+#include "nbody.cuh"
 
 extern "C"
 {
@@ -73,6 +74,7 @@ int main()
         std::cerr << "Failed to initialize GLAD" << std::endl;
         return -1;
     }
+
     glEnable(GL_PROGRAM_POINT_SIZE);
 
     std::vector<float> vertices;
@@ -96,7 +98,7 @@ int main()
 
     glBindVertexArray(vao);
     glBindBuffer(GL_ARRAY_BUFFER, vbo);
-    glBufferData(GL_ARRAY_BUFFER, vertices.size() * sizeof(float), vertices.data(), GL_STATIC_DRAW);
+    glBufferData(GL_ARRAY_BUFFER, vertices.size() * sizeof(float), vertices.data(), GL_DYNAMIC_DRAW);
 
     glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void *)0);
     glEnableVertexAttribArray(0);
@@ -118,6 +120,9 @@ int main()
     {
         glfwPollEvents();
 
+        runKernel(vertices.data(), numVertices);
+        glBindBuffer(GL_ARRAY_BUFFER, vbo);
+        glBufferSubData(GL_ARRAY_BUFFER, 0, vertices.size() * sizeof(float), vertices.data());
         glClearColor(0.1f, 0.1f, 0.2f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT);
 
