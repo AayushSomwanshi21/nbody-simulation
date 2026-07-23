@@ -6,6 +6,7 @@ out/
 vcpkg_installed/
 
 # Visual Studio
+.vscode
 .vs/
 *.user
 CMakeFiles/

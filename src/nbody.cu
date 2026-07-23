@@ -1,8 +1,7 @@
 #include <cuda_runtime.h>
 #include <cstdio>
-#include <vector>
-#include <thrust/device_vector.h>
-#include <thrust/copy.h>
+#include <glad/glad.h>
+#include <cuda_gl_interop.h>
 
 __global__ void moveKernel(float *positions, int numVertices)
 {
@@ -18,12 +17,31 @@ __global__ void moveKernel(float *positions, int numVertices)
     }
 }
 
-void runKernel(float *h_positions, int numVertices)
+cudaGraphicsResource *registerVBO(unsigned int vbo)
 {
 
-    thrust::device_vector<float> d_positions(h_positions, h_positions + numVertices * 3);
+    cudaGraphicsResource *resource;
+    cudaGraphicsGLRegisterBuffer(&resource, vbo, cudaGraphicsRegisterFlagsNone);
+    return resource;
+}
+
+void runKernelInterop(cudaGraphicsResource *resource, int numVertices)
+{
+
+    cudaGraphicsMapResources(1, &resource, 0);
+
+    float *d_positions = nullptr;
+    size_t numBytes = 0;
+    cudaGraphicsResourceGetMappedPointer((void **)&d_positions, &numBytes, resource);
+    // thrust::device_vector<float> d_positions(h_positions, h_positions + numVertices * 3);
     int blockSize = 256;
     int gridSize = (numVertices + blockSize - 1) / blockSize;
-    moveKernel<<<gridSize, blockSize>>>(thrust::raw_pointer_cast(d_positions.data()), numVertices);
-    thrust::copy(d_positions.begin(), d_positions.end(), h_positions);
+    moveKernel<<<gridSize, blockSize>>>(d_positions, numVertices);
+    // thrust::copy(d_positions.begin(), d_positions.end(), h_positions);
+    cudaGraphicsUnmapResources(1, &resource, 0);
+}
+
+void unregisterVBO(cudaGraphicsResource *resource)
+{
+    cudaGraphicsUnregisterResource(resource);
 }

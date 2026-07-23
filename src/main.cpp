@@ -4,6 +4,7 @@
 #include <vector>
 #include <random>
 #include "nbody.cuh"
+#include <cuda_gl_interop.h>
 
 extern "C"
 {
@@ -104,6 +105,7 @@ int main()
     glEnableVertexAttribArray(0);
 
     glBindVertexArray(0);
+    cudaGraphicsResource *cudaVboResource = registerVBO(vbo);
 
     GLuint vertexShader = compileShader(vertexShaderSrc, GL_VERTEX_SHADER);
     GLuint fragmentShader = compileShader(fragmentShaderSrc, GL_FRAGMENT_SHADER);
@@ -120,9 +122,9 @@ int main()
     {
         glfwPollEvents();
 
-        runKernel(vertices.data(), numVertices);
-        glBindBuffer(GL_ARRAY_BUFFER, vbo);
-        glBufferSubData(GL_ARRAY_BUFFER, 0, vertices.size() * sizeof(float), vertices.data());
+        runKernelInterop(cudaVboResource, numVertices);
+        // glBindBuffer(GL_ARRAY_BUFFER, vbo);
+        // glBufferSubData(GL_ARRAY_BUFFER, 0, vertices.size() * sizeof(float), vertices.data());
         glClearColor(0.1f, 0.1f, 0.2f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT);
 
@@ -133,6 +135,7 @@ int main()
         glfwSwapBuffers(window);
     }
 
+    unregisterVBO(cudaVboResource);
     glfwTerminate();
     return 0;
 }
