@@ -106,6 +106,7 @@ int main()
 
     glBindVertexArray(0);
     cudaGraphicsResource *cudaVboResource = registerVBO(vbo);
+    initSimulation(numVertices);
 
     GLuint vertexShader = compileShader(vertexShaderSrc, GL_VERTEX_SHADER);
     GLuint fragmentShader = compileShader(fragmentShaderSrc, GL_FRAGMENT_SHADER);
@@ -123,8 +124,6 @@ int main()
         glfwPollEvents();
 
         runKernelInterop(cudaVboResource, numVertices);
-        // glBindBuffer(GL_ARRAY_BUFFER, vbo);
-        // glBufferSubData(GL_ARRAY_BUFFER, 0, vertices.size() * sizeof(float), vertices.data());
         glClearColor(0.1f, 0.1f, 0.2f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT);
 
