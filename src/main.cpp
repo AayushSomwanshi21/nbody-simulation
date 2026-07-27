@@ -63,7 +63,7 @@ GLuint compileShader(const char *src, GLenum type)
 }
 
 Camera camera;
-bool dragging = false;
+bool dragging = false, panning = false;
 double lastMouseX = 0.0, lastMouseY = 0.0;
 
 void mouseButtonCallback(GLFWwindow *window, int button, int action, int mods)
@@ -74,14 +74,28 @@ void mouseButtonCallback(GLFWwindow *window, int button, int action, int mods)
         dragging = (action == GLFW_PRESS);
         glfwGetCursorPos(window, &lastMouseX, &lastMouseY);
     }
+
+    if (button == GLFW_MOUSE_BUTTON_RIGHT)
+    {
+        panning = (action == GLFW_PRESS);
+        glfwGetCursorPos(window, &lastMouseX, &lastMouseY);
+    }
 }
 
 void cursorPosCallback(GLFWwindow *window, double x, double y)
 {
 
+    float dx = static_cast<float>(x - lastMouseX);
+    float dy = static_cast<float>(y - lastMouseY);
+
     if (dragging)
     {
-        camera.processMouseDrag(static_cast<float>(x - lastMouseX), static_cast<float>(y - lastMouseY));
+        camera.processMouseDrag(dx, dy);
+    }
+
+    if (panning)
+    {
+        camera.processPan(dx, dy);
     }
 
     lastMouseX = x;

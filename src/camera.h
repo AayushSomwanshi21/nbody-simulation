@@ -9,6 +9,7 @@ class Camera
 
 public:
     void processMouseDrag(float dx, float dy);
+    void processPan(float dx, float dy);
     void processScroll(float yOffset);
 
     glm::mat4 getViewMatrix() const;
@@ -18,4 +19,5 @@ private:
     float yaw_ = 0.0f;
     float pitch_ = 20.0f;
     float distance_ = 3.0f;
+    glm::vec3 target_ = glm::vec3(0.0f);
 };
