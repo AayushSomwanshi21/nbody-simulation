@@ -21,15 +21,26 @@ const char *vertexShaderSrc = R"(
     uniform mat4 uProjection;
     void main() {
         gl_Position = uProjection * uView * vec4(aPos, 1.0);
-        gl_PointSize = 2.0;
+        gl_PointSize = 8.0;
     }
 )";
 
 const char *fragmentShaderSrc = R"(
     #version 430 core
     out vec4 FragColor;
+
     void main() {
-        FragColor = vec4(1.0, 0.5, 0.2, 1.0);
+
+        vec2 coord = gl_PointCoord - vec2(0.5);
+        float dist  = length(coord);
+
+        if(dist > 0.5){
+            discard;
+        }
+
+        float alpha = 1 - smoothstep(0.0, 0.5, dist);
+        vec3 glowColor = vec3(0.9, 0.95, 1.0) * alpha;    
+        FragColor = vec4(glowColor, alpha);
     }
 )";
 
@@ -118,6 +129,8 @@ int main()
     glfwSetScrollCallback(window, scrollCallback);
 
     glEnable(GL_PROGRAM_POINT_SIZE);
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE);
 
     std::vector<float> vertices;
 
@@ -165,7 +178,7 @@ int main()
         glfwPollEvents();
 
         runKernelInterop(cudaVboResource, numVertices);
-        glClearColor(0.1f, 0.1f, 0.2f, 1.0f);
+        glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT);
 
         glUseProgram(shaderProgram);
