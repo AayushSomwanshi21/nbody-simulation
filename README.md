@@ -12,8 +12,8 @@ https://github.com/user-attachments/assets/b4ee4a0b-6abe-4dcc-8f22-d146ae2e32a4
 
 ## Features
 
-- **Real N-body gravitational physics** — every particle attracts every other particle via Newtonian gravity, computed each frame on the GPU
-- **CUDA–OpenGL interop (zero-copy)** — CUDA writes particle positions directly into the OpenGL vertex buffer; there is no CPU round-trip in the render loop
+- **Real N-body gravitational physics** — every particle attracts every other particle via Newtons Law of gravity, computed each frame on the GPU
+- **CUDA–OpenGL interop** — CUDA writes particle positions directly into the OpenGL vertex buffer; there is no CPU round-trip in the render loop
 - **Shared memory tiling** — the force-computation kernel uses block-level shared memory to reduce redundant global memory reads, a standard GPU optimization technique for O(n²) N-body problems
 - **Interactive 3D camera** — left-drag to orbit, right-drag to pan, scroll to zoom
 - **Soft, glowing particle rendering** — custom fragment shader with radial falloff and additive blending
@@ -23,7 +23,7 @@ https://github.com/user-attachments/assets/b4ee4a0b-6abe-4dcc-8f22-d146ae2e32a4
 | Component | Purpose |
 |---|---|
 | CUDA (13.x) | GPU physics kernels, CUDA–OpenGL interop |
-| OpenGL 4.3 (core profile) | Rendering |
+| OpenGL 4.3 | Rendering |
 | GLFW | Window/context creation, input |
 | GLAD | OpenGL function loading |
 | GLM | Camera/view/projection matrix math |
