@@ -2,6 +2,12 @@
 
 A real-time, GPU-accelerated N-body gravitational simulation, built from scratch in C++/CUDA/OpenGL. Hundreds of particles interact under mutual gravity, computed entirely on the GPU and rendered live with an interactive 3D camera — no CPU involvement in the physics loop after startup.
 
+# Demo Video
+
+
+
+https://github.com/user-attachments/assets/b4ee4a0b-6abe-4dcc-8f22-d146ae2e32a4
+
 
 
 ## Features
