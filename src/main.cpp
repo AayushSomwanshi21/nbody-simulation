@@ -3,8 +3,10 @@
 #include <iostream>
 #include <vector>
 #include <random>
+#include <algorithm>
 #include "nbody.cuh"
 #include <cuda_gl_interop.h>
+#include "camera.h"
 
 extern "C"
 {
@@ -14,8 +16,11 @@ extern "C"
 const char *vertexShaderSrc = R"(
     #version 430 core
     layout(location = 0) in vec3 aPos;
+
+    uniform mat4 uView;
+    uniform mat4 uProjection;
     void main() {
-        gl_Position = vec4(aPos, 1.0);
+        gl_Position = uProjection * uView * vec4(aPos, 1.0);
         gl_PointSize = 2.0;
     }
 )";
@@ -44,6 +49,38 @@ GLuint compileShader(const char *src, GLenum type)
         std::cerr << "Shader compile error: " << log << std::endl;
     }
     return shader;
+}
+
+Camera camera;
+bool dragging = false;
+double lastMouseX = 0.0, lastMouseY = 0.0;
+
+void mouseButtonCallback(GLFWwindow *window, int button, int action, int mods)
+{
+
+    if (button == GLFW_MOUSE_BUTTON_LEFT)
+    {
+        dragging = (action == GLFW_PRESS);
+        glfwGetCursorPos(window, &lastMouseX, &lastMouseY);
+    }
+}
+
+void cursorPosCallback(GLFWwindow *window, double x, double y)
+{
+
+    if (dragging)
+    {
+        camera.processMouseDrag(static_cast<float>(x - lastMouseX), static_cast<float>(y - lastMouseY));
+    }
+
+    lastMouseX = x;
+    lastMouseY = y;
+}
+
+void scrollCallback(GLFWwindow *window, double xOffset, double yOffset)
+{
+
+    camera.processScroll(static_cast<float>(yOffset));
 }
 
 int main()
@@ -75,6 +112,10 @@ int main()
         std::cerr << "Failed to initialize GLAD" << std::endl;
         return -1;
     }
+
+    glfwSetMouseButtonCallback(window, mouseButtonCallback);
+    glfwSetCursorPosCallback(window, cursorPosCallback);
+    glfwSetScrollCallback(window, scrollCallback);
 
     glEnable(GL_PROGRAM_POINT_SIZE);
 
@@ -128,6 +169,15 @@ int main()
         glClear(GL_COLOR_BUFFER_BIT);
 
         glUseProgram(shaderProgram);
+
+        glm::mat4 view = camera.getViewMatrix();
+        glm::mat4 projection = camera.getProjectionMatrix(800.0f / 600.0f);
+
+        GLint viewLoc = glGetUniformLocation(shaderProgram, "uView");
+        GLint projLoc = glGetUniformLocation(shaderProgram, "uProjection");
+        glUniformMatrix4fv(viewLoc, 1, GL_FALSE, &view[0][0]);
+        glUniformMatrix4fv(projLoc, 1, GL_FALSE, &projection[0][0]);
+
         glBindVertexArray(vao);
         glDrawArrays(GL_POINTS, 0, numVertices);
 
